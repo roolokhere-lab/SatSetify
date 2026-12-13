@@ -1,0 +1,215 @@
+@import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300..800&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --color-emerald-300: #6debc3;
+  --color-emerald-400: #32E7AF;
+  --color-emerald-500: #28b98c;
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Bricolage Grotesque", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+@layer base {
+  html, body {
+    @apply font-sans bg-[#0B0F19] text-slate-100 antialiased selection:bg-emerald-500/30 selection:text-emerald-300;
+    overflow-x: hidden;
+    width: 100%;
+    max-width: 100vw;
+    position: relative;
+    transition: filter 0.5s ease;
+  }
+
+  html.theme-light {
+    filter: invert(1) hue-rotate(180deg);
+  }
+
+  html.theme-light img,
+  html.theme-light video,
+  html.theme-light canvas,
+  html.theme-light .no-invert,
+  html.theme-light .result-output,
+  html.theme-light .persona-avatar,
+  html.theme-light .emoji,
+  html.theme-light [data-emoji],
+  html.theme-light [data-emoji="true"],
+  html.theme-light .emoji-icon {
+    filter: invert(1) hue-rotate(180deg) !important;
+  }
+  
+  /* Prevent double inversion when any element is inside .no-invert or .persona-avatar */
+  html.theme-light .no-invert *,
+  html.theme-light .result-output *,
+  html.theme-light .persona-avatar * {
+    filter: none !important;
+  }
+
+  html.theme-light span.no-invert,
+  html.theme-light span.emoji,
+  html.theme-light span[data-emoji] {
+    display: inline-block;
+  }
+
+  /* Draggable slider button in Light Theme: rendered as modern gray (abu-abu) */
+  html.theme-light input[type="range"]::-webkit-slider-thumb {
+    background-color: #8c8c8c !important;
+    border: 2px solid #71717a !important;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25) !important;
+  }
+  html.theme-light input[type="range"]::-moz-range-thumb {
+    background-color: #8c8c8c !important;
+    border: 2px solid #71717a !important;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25) !important;
+  }
+  html.theme-light input[type="range"]:hover::-webkit-slider-thumb {
+    background-color: #7a7a7a !important;
+    border-color: #52525b !important;
+  }
+  html.theme-light input[type="range"]:hover::-moz-range-thumb {
+    background-color: #7a7a7a !important;
+    border-color: #52525b !important;
+  }
+}
+
+/* Custom glow effect */
+.glow-mesh {
+  background-image: radial-gradient(at 0% 0%, rgba(16, 185, 129, 0.08) 0px, transparent 50%),
+                    radial-gradient(at 100% 0%, rgba(59, 130, 246, 0.08) 0px, transparent 50%),
+                    radial-gradient(at 50% 100%, rgba(139, 92, 246, 0.05) 0px, transparent 50%);
+}
+
+.modern-dots {
+  background-image: radial-gradient(rgba(148, 163, 184, 0.1) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+.modern-grid {
+  background-size: 40px 40px;
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+}
+
+@keyframes slideDown {
+  from { transform: translate3d(0, -100%, 0); opacity: 0; }
+  to { transform: translate3d(0, 0, 0); opacity: 1; }
+}
+@keyframes slideRight {
+  from { transform: translate3d(-100%, 0, 0); opacity: 0; }
+  to { transform: translate3d(0, 0, 0); opacity: 1; }
+}
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes slideUp {
+  from { transform: translate3d(0, 8px, 0); opacity: 0; }
+  to { transform: translate3d(0, 0, 0); opacity: 1; }
+}
+
+.animate-fade-in {
+  animation: fadeIn 0.15s ease-out forwards;
+}
+.animate-slide-up {
+  animation: slideUp 0.18s ease-out forwards;
+}
+.animate-slide-down {
+  animation: slideDown 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+.animate-slide-right {
+  animation: slideRight 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes progressFill {
+  0% { width: 5%; }
+  20% { width: 32%; }
+  45% { width: 62%; }
+  70% { width: 84%; }
+  90% { width: 93%; }
+  100% { width: 97%; }
+}
+
+.animate-progress-fill {
+  animation: progressFill 12s cubic-bezier(0.12, 0.4, 0.2, 1) forwards;
+}
+
+
+
+@keyframes soda-rise {
+  0% {
+    transform: translateY(20px) translateX(0) scale(0.5);
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.8;
+  }
+  80% {
+    opacity: 0.5;
+  }
+  100% {
+    transform: translateY(-40px) translateX(10px) scale(1.2);
+    opacity: 0;
+  }
+}
+
+.soda-bubble {
+  position: absolute;
+  bottom: -10px;
+  width: 6px;
+  height: 6px;
+  background-color: rgba(255, 255, 255, 0.4);
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.bubble-1 { animation: soda-rise 1.2s infinite ease-in; left: 10%; }
+.bubble-2 { animation: soda-rise 1.5s infinite ease-in 0.2s; left: 30%; }
+.bubble-3 { animation: soda-rise 1.1s infinite ease-in 0.4s; left: 50%; }
+.bubble-4 { animation: soda-rise 1.6s infinite ease-in 0.1s; left: 70%; }
+.bubble-5 { animation: soda-rise 1.3s infinite ease-in 0.5s; left: 85%; }
+.bubble-6 { animation: soda-rise 1.4s infinite ease-in 0.3s; left: 20%; width: 4px; height: 4px; }
+.bubble-7 { animation: soda-rise 1.2s infinite ease-in 0.6s; left: 60%; width: 5px; height: 5px; }
+
+@keyframes fake-progress-fill {
+  0% { width: 0%; }
+  10% { width: 15%; }
+  30% { width: 40%; }
+  60% { width: 75%; }
+  80% { width: 90%; }
+  100% { width: 95%; }
+}
+
+.soda-progress-faked {
+  animation: fake-progress-fill 10s cubic-bezier(0.1, 0.8, 0.3, 1) forwards;
+}
+@keyframes marquee {
+  0% { transform: translateX(0%); }
+  100% { transform: translateX(-50%); }
+}
+.animate-marquee {
+  animation: marquee 38s linear infinite;
+  will-change: transform;
+}
+.animate-marquee:hover,
+.group:hover .animate-marquee {
+  animation-play-state: paused;
+}
+@keyframes marquee-reverse {
+  0% { transform: translateX(-50%); }
+  100% { transform: translateX(0%); }
+}
+.animate-marquee-reverse {
+  animation: marquee-reverse 45s linear infinite;
+  will-change: transform;
+}
+.animate-marquee-reverse:hover,
+.group:hover .animate-marquee-reverse {
+  animation-play-state: paused;
+}
+@keyframes marquee-shimmer {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(200%); }
+}
+.animate-shimmer {
+  animation: marquee-shimmer 6s ease-in-out infinite;
+}

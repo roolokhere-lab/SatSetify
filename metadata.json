@@ -1,0 +1,6 @@
+{
+  "name": "SatSetify - Your Essentials",
+  "description": "Hati lebih jernih, pikiran tenang, kerjaan sat-set kembali. SatSetify — Your Essentials.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

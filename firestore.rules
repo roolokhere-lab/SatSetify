@@ -1,0 +1,167 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Default deny all
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && isValidId(userId) && request.auth.uid == userId;
+    }
+
+    function isValidUserProfile(data) {
+      return data.keys().hasAll(['uid', 'email', 'createdAt'])
+        && data.keys().hasOnly(['uid', 'email', 'displayName', 'photoURL', 'createdAt'])
+        && data.uid is string && data.uid.size() >= 1 && data.uid.size() <= 128
+        && data.uid == request.auth.uid
+        && data.email is string && data.email.size() <= 256
+        && data.createdAt is string && data.createdAt.size() >= 1 && data.createdAt.size() <= 64
+        && (!('displayName' in data) || (data.displayName is string && data.displayName.size() <= 128))
+        && (!('photoURL' in data) || (data.photoURL is string && data.photoURL.size() <= 512));
+    }
+
+    function isValidTransaction(data) {
+      return data.keys().hasAll(['id', 'userId', 'name', 'email', 'paymentMethod', 'amount', 'status', 'createdAt'])
+        && data.keys().hasOnly(['id', 'userId', 'name', 'email', 'paymentMethod', 'amount', 'status', 'createdAt', 'saweriaCode', 'durationSeconds', 'expiresAt', 'isSingleUse', 'unlockedAt', 'lastAccessedAt', 'instagramUsername'])
+        && isValidId(data.id)
+        && data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128
+        && data.userId == request.auth.uid
+        && data.name is string && data.name.size() <= 128
+        && data.email is string && data.email.size() <= 256
+        && data.paymentMethod in ['SAWERIA', 'TRIAL_ACCOUNT', 'INSTAGRAM_TRIAL', 'SUPPORT_TRIAL', 'INTERNAL_ADMIN', 'EMAIL_TRIAL', 'FREE_TRIAL', 'FREE_TRIAL_9M', 'GOOGLE_LOGIN_TRIAL', 'QRIS', 'VA_BCA', 'GOPAY', 'OVO']
+        && data.amount is number && data.amount >= 0
+        && data.status in ['PENDING', 'PAID', 'FAILED', 'COMPLETED']
+        && data.createdAt is string && data.createdAt.size() >= 1 && data.createdAt.size() <= 64
+        && (!('saweriaCode' in data) || (data.saweriaCode is string && data.saweriaCode.size() <= 128))
+        && (!('durationSeconds' in data) || (data.durationSeconds is number && data.durationSeconds >= 0))
+        && (!('expiresAt' in data) || (data.expiresAt is string && data.expiresAt.size() <= 64))
+        && (!('isSingleUse' in data) || data.isSingleUse is bool)
+        && (!('unlockedAt' in data) || (data.unlockedAt is string && data.unlockedAt.size() <= 64))
+        && (!('lastAccessedAt' in data) || (data.lastAccessedAt is string && data.lastAccessedAt.size() <= 64))
+        && (!('instagramUsername' in data) || (data.instagramUsername is string && data.instagramUsername.size() <= 128));
+    }
+
+    function isValidTask(data) {
+      return data.keys().hasAll(['id', 'userId', 'title', 'category', 'priority', 'done', 'createdAt'])
+        && data.keys().hasOnly(['id', 'userId', 'title', 'category', 'priority', 'done', 'createdAt'])
+        && data.userId == request.auth.uid
+        && isValidId(data.id)
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 256
+        && data.category is string && data.category.size() >= 1 && data.category.size() <= 64
+        && data.priority in ['Low', 'Medium', 'High']
+        && data.done is bool
+        && data.createdAt is string && data.createdAt.size() >= 1 && data.createdAt.size() <= 64;
+    }
+
+    function isValidPlaygroundLog(data) {
+      return data.keys().hasAll(['id', 'userId', 'prompt', 'createdAt'])
+        && data.keys().hasOnly(['id', 'userId', 'prompt', 'response', 'createdAt'])
+        && data.userId == request.auth.uid
+        && isValidId(data.id)
+        && data.prompt is string && data.prompt.size() <= 4000
+        && (!('response' in data) || (data.response is string && data.response.size() <= 10000))
+        && data.createdAt is string && data.createdAt.size() >= 1 && data.createdAt.size() <= 64;
+    }
+
+    function isValidUserMemory(data) {
+      return data.keys().hasAll(['userId', 'lastLearnedAt'])
+        && data.keys().hasOnly(['userId', 'userName', 'userEmail', 'preferredTone', 'topicsLearned', 'keyFacts', 'goals', 'customNotes', 'isLearningEnabled', 'totalInteractions', 'lastLearnedAt'])
+        && data.userId == request.auth.uid
+        && data.lastLearnedAt is string && data.lastLearnedAt.size() >= 1 && data.lastLearnedAt.size() <= 64
+        && (!('userName' in data) || (data.userName is string && data.userName.size() <= 128))
+        && (!('userEmail' in data) || (data.userEmail is string && data.userEmail.size() <= 256))
+        && (!('preferredTone' in data) || (data.preferredTone is string && data.preferredTone.size() <= 128))
+        && (!('topicsLearned' in data) || (data.topicsLearned is string && data.topicsLearned.size() <= 2000))
+        && (!('keyFacts' in data) || (data.keyFacts is string && data.keyFacts.size() <= 3000))
+        && (!('goals' in data) || (data.goals is string && data.goals.size() <= 2000))
+        && (!('customNotes' in data) || (data.customNotes is string && data.customNotes.size() <= 2000))
+        && (!('isLearningEnabled' in data) || data.isLearningEnabled is bool)
+        && (!('totalInteractions' in data) || (data.totalInteractions is number && data.totalInteractions >= 0));
+    }
+
+    match /users/{userId} {
+      allow get: if isOwner(userId);
+      allow list: if false;
+      allow create: if isOwner(userId) && isValidUserProfile(incoming());
+      allow update: if isOwner(userId)
+        && isValidUserProfile(incoming())
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().diff(existing()).affectedKeys().hasOnly(['email', 'displayName', 'photoURL']);
+      allow delete: if false;
+
+      match /tasks/{taskId} {
+        allow get: if isOwner(userId) && isValidId(taskId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(taskId) && isValidTask(incoming());
+        allow update: if isOwner(userId)
+          && isValidId(taskId)
+          && isValidTask(incoming())
+          && incoming().id == existing().id
+          && incoming().userId == existing().userId
+          && incoming().createdAt == existing().createdAt
+          && incoming().diff(existing()).affectedKeys().hasOnly(['title', 'category', 'priority', 'done']);
+        allow delete: if isOwner(userId) && isValidId(taskId);
+      }
+
+      match /playgroundLogs/{logId} {
+        allow get: if isOwner(userId) && isValidId(logId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(logId) && isValidPlaygroundLog(incoming());
+        allow update: if isOwner(userId)
+          && isValidId(logId)
+          && isValidPlaygroundLog(incoming())
+          && incoming().id == existing().id
+          && incoming().userId == existing().userId
+          && incoming().createdAt == existing().createdAt
+          && incoming().diff(existing()).affectedKeys().hasOnly(['prompt', 'response']);
+        allow delete: if isOwner(userId) && isValidId(logId);
+      }
+
+      match /memory/{memoryId} {
+        allow get: if isOwner(userId) && isValidId(memoryId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(memoryId) && isValidUserMemory(incoming());
+        allow update: if isOwner(userId)
+          && isValidId(memoryId)
+          && isValidUserMemory(incoming())
+          && incoming().userId == existing().userId
+          && incoming().diff(existing()).affectedKeys().hasOnly(['userName', 'userEmail', 'preferredTone', 'topicsLearned', 'keyFacts', 'goals', 'customNotes', 'isLearningEnabled', 'totalInteractions', 'lastLearnedAt']);
+        allow delete: if isOwner(userId) && isValidId(memoryId);
+      }
+    }
+
+    match /transactions/{transactionId} {
+      allow get: if isSignedIn() && isValidId(transactionId) && (resource == null || existing().userId == request.auth.uid);
+      allow list: if isSignedIn() && existing().userId == request.auth.uid;
+      allow create: if isSignedIn() && isValidId(transactionId) && isValidTransaction(incoming()) && incoming().id == transactionId;
+      allow update: if isSignedIn()
+        && isValidId(transactionId)
+        && existing().userId == request.auth.uid
+        && isValidTransaction(incoming())
+        && incoming().id == existing().id
+        && incoming().userId == existing().userId
+        && incoming().createdAt == existing().createdAt
+        && incoming().diff(existing()).affectedKeys().hasOnly(['name', 'email', 'status', 'durationSeconds', 'expiresAt', 'lastAccessedAt', 'unlockedAt']);
+      allow delete: if false;
+    }
+  }
+}
